@@ -128,16 +128,34 @@ const AiTools = () => {
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({ url: videoUrl, transcript: transcriptText })
             });
+
             if (!response.ok) {
                 const errorData = await response.json().catch(() => ({}));
                 throw new Error(errorData.detail || errorData.message || 'Failed to summarize video');
             }
-            const data = await response.json();
-            setSummary(data.summary);
+
+            // 5. Handle Streaming Response
+            const reader = response.body.getReader();
+            const decoder = new TextDecoder();
+            let done = false;
+            let firstChunk = true;
+
+            while (!done) {
+                const { value, done: readerDone } = await reader.read();
+                done = readerDone;
+                const chunk = decoder.decode(value, { stream: true });
+                
+                if (firstChunk && chunk) {
+                    setIsLoading(false);
+                    firstChunk = false;
+                }
+                
+                setSummary((prev) => prev + chunk);
+            }
 
         } catch (err) {
             console.error(err);
-            setError(err.response?.data?.message || 'Failed to summarize video. Captions might be disabled or blocked (server & client).');
+            setError(err.message || 'Failed to summarize video. Captions might be disabled or blocked (server & client).');
         } finally {
             setIsLoading(false);
         }
@@ -303,16 +321,16 @@ const AiTools = () => {
                                         type="file" 
                                         accept=".pdf" 
                                         onChange={handlePdfUpload}
-                                        disabled={loading}
+                                        disabled={isLoading}
                                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
                                     />
                                     <div className="bg-blue-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                                        {loading ? <span className="animate-spin text-2xl text-blue-600">↻</span> : <FaCloudUploadAlt className="text-3xl text-blue-600" />}
+                                        {isLoading ? <span className="animate-spin text-2xl text-blue-600">↻</span> : <FaCloudUploadAlt className="text-3xl text-blue-600" />}
                                     </div>
                                     <h2 className="text-xl font-bold text-gray-900 mb-2">Upload your PDF</h2>
                                     <p className="text-gray-500 mb-8">Drag & drop your study notes or textbooks here to chat with them.</p>
-                                    <button disabled={loading} className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20 pointer-events-none">
-                                        {loading ? 'Processing...' : 'Select File'}
+                                    <button disabled={isLoading} className="bg-blue-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-blue-700 transition-colors shadow-lg shadow-blue-500/20 pointer-events-none">
+                                        {isLoading ? 'Processing...' : 'Select File'}
                                     </button>
                                     {error && <p className="mt-4 text-red-500 text-sm">{error}</p>}
                                 </div>
@@ -337,7 +355,7 @@ const AiTools = () => {
                                                 </div>
                                             </div>
                                         ))}
-                                        {loading && (
+                                        {isLoading && (
                                             <div className="flex gap-3 max-w-[85%] self-start">
                                                 <div className="w-8 h-8 rounded-full flex items-center justify-center bg-white border border-gray-200 text-blue-600 flex-shrink-0 shadow-sm"><FaRobot size={14}/></div>
                                                 <div className="p-4 bg-white rounded-2xl rounded-tl-none shadow-sm border border-gray-100 flex items-center gap-2">
@@ -357,12 +375,12 @@ const AiTools = () => {
                                                 value={pdfInput}
                                                 onChange={(e) => setPdfInput(e.target.value)}
                                                 placeholder="Ask a question about this document..."
-                                                disabled={loading}
+                                                disabled={isLoading}
                                                 className="w-full bg-slate-50 border border-gray-200 text-gray-800 text-sm rounded-full pl-5 pr-14 py-3.5 focus:outline-none focus:ring-2 focus:ring-blue-500/50 transition-all disabled:opacity-50"
                                             />
                                             <button 
                                                 type="submit"
-                                                disabled={!pdfInput.trim() || loading}
+                                                disabled={!pdfInput.trim() || isLoading}
                                                 className="absolute right-1.5 w-10 h-10 bg-blue-600 hover:bg-blue-700 disabled:bg-gray-300 text-white rounded-full flex items-center justify-center transition-colors focus:outline-none flex-shrink-0"
                                             >
                                                 <FaPaperPlane size={14} className="ml-0.5" />
@@ -383,16 +401,16 @@ const AiTools = () => {
                                         type="file" 
                                         accept=".pdf" 
                                         onChange={handleResumeUpload}
-                                        disabled={loading}
+                                        disabled={isLoading}
                                         className="absolute inset-0 w-full h-full opacity-0 cursor-pointer disabled:cursor-wait"
                                     />
                                     <div className="bg-green-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
-                                        {loading ? <span className="animate-spin text-2xl text-green-600">↻</span> : <FaFileAlt className="text-3xl text-green-600" />}
+                                        {isLoading ? <span className="animate-spin text-2xl text-green-600">↻</span> : <FaFileAlt className="text-3xl text-green-600" />}
                                     </div>
                                     <h2 className="text-xl font-bold text-gray-900 mb-2">Check Your Resume</h2>
                                     <p className="text-gray-500 mb-8">Upload your resume to get an AI score and improvement tips.</p>
-                                    <button disabled={loading} className="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-lg shadow-green-500/20 pointer-events-none">
-                                        {loading ? 'Analyzing Application...' : 'Upload Resume PDF'}
+                                    <button disabled={isLoading} className="bg-green-600 text-white px-8 py-3 rounded-lg font-semibold hover:bg-green-700 transition-colors shadow-lg shadow-green-500/20 pointer-events-none">
+                                        {isLoading ? 'Analyzing Application...' : 'Upload Resume PDF'}
                                     </button>
                                     {error && <p className="mt-4 text-red-500 text-sm">{error}</p>}
                                 </div>

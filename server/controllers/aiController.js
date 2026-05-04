@@ -456,18 +456,21 @@ const scoreResume = async (req, res) => {
             return res.status(400).json({ message: 'No resume content provided' });
         }
 
+        const roadmap = await Roadmap.findOne({ student: req.user._id });
+        const targetRole = roadmap ? roadmap.title : "Software Engineer";
+
         const model = genAI.getGenerativeModel({ model: "gemini-1.5-flash" });
 
         const prompt = `
             Act as an expert ATS (Applicant Tracking System) and Technical Recruiter.
-            Review the following resume and evaluate it.
+            Review the following resume and evaluate it specifically for the target role: "${targetRole}".
             
             You must return ONLY a raw JSON object (no markdown, no backticks, no \`\`\`json) with the following exact structure:
             {
                 "score": 85,
                 "strengths": ["Strength 1", "Strength 2", "Strength 3"],
                 "weaknesses": ["Area for improvement 1", "Area for improvement 2"],
-                "verdict": "A short 2-3 sentence summary of the resume's quality."
+                "verdict": "A short 2-3 sentence summary of the resume's quality relative to the ${targetRole} roadmap."
             }
             
             Resume Content:

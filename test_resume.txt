@@ -1,0 +1,1 @@
+John Doe - Backend Developer. Skills: Java, Spring Boot, MySQL, AWS. Experience: Built scalable microservices for banking apps.

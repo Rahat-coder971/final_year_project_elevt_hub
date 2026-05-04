@@ -10,8 +10,7 @@ from urllib.parse import parse_qs, urlparse
 
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
-from fastapi.responses import JSONResponse
-from fastapi.responses import FileResponse
+from fastapi.responses import JSONResponse, FileResponse, StreamingResponse
 from fastapi.staticfiles import StaticFiles
 from google import genai
 from pydantic import BaseModel
@@ -225,7 +224,7 @@ def transcribe_audio(audio_path: Path) -> str:
     raise HTTPException(status_code=502, detail=f"Gemini transcription failed after retries: {last_error}")
 
 
-def summarize_text(title: str, source_url: str, transcript: str) -> str:
+def stream_summarize_text(title: str, source_url: str, transcript: str):
     client = get_gemini_client()
     prompt = (
         "You summarize YouTube videos clearly and accurately.\n"
@@ -236,50 +235,47 @@ def summarize_text(title: str, source_url: str, transcript: str) -> str:
     )
 
     try:
-        response = client.models.generate_content(
+        response_stream = client.models.generate_content_stream(
             model=GEMINI_MODEL,
             contents=prompt,
         )
+        for chunk in response_stream:
+            text = getattr(chunk, "text", "")
+            if text:
+                yield text
     except Exception as error:
-        raise HTTPException(status_code=502, detail=f"Gemini summary failed: {error}") from error
-
-    summary = (getattr(response, "text", None) or "").strip()
-    if not summary:
-        raise HTTPException(status_code=500, detail="Gemini returned an empty summary.")
-    return summary
+        yield f"\n\nError during summary generation: {str(error)}"
 
 
 
 
 @app.post("/api/summarize")
-async def summarize(payload: SummarizeRequest) -> dict:
+async def summarize(payload: SummarizeRequest):
     manual_transcript = payload.transcript.strip()
-    if manual_transcript:
-        summary = summarize_text("YouTube Video", payload.url or "Manual transcript", manual_transcript)
-        return {
-            "title": "YouTube Video",
-            "language": "Manual transcript",
-            "summary": summary,
-        }
-
     video_url = payload.url.strip()
+
+    if manual_transcript:
+        return StreamingResponse(
+            stream_summarize_text("YouTube Video", video_url or "Manual transcript", manual_transcript),
+            media_type="text/plain"
+        )
+
     if not extract_video_id(video_url):
         raise HTTPException(status_code=400, detail="Please paste a valid YouTube video link.")
 
-    temp_dir = None
-    try:
-        audio_path, metadata = download_audio(video_url)
-        temp_dir = metadata["temp_dir"]
-        transcript = transcribe_audio(audio_path)
-        summary = summarize_text(metadata["title"], video_url, transcript)
-        return {
-            "title": metadata["title"],
-            "language": "Auto transcription",
-            "summary": summary,
-        }
-    finally:
-        if temp_dir:
-            shutil.rmtree(temp_dir, ignore_errors=True)
+    async def generate_from_audio():
+        temp_dir = None
+        try:
+            audio_path, metadata = download_audio(video_url)
+            temp_dir = metadata["temp_dir"]
+            transcript = transcribe_audio(audio_path)
+            for chunk in stream_summarize_text(metadata["title"], video_url, transcript):
+                yield chunk
+        finally:
+            if temp_dir:
+                shutil.rmtree(temp_dir, ignore_errors=True)
+
+    return StreamingResponse(generate_from_audio(), media_type="text/plain")
 
 
 if __name__ == "__main__":
