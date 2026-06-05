@@ -1,8 +1,11 @@
 const mongoose = require('mongoose');
+const dotenv = require('dotenv');
 const User = require('./models/User');
 
-// Connect to MongoDB
-mongoose.connect('mongodb://127.0.0.1:27017/ionic-orbit-v2')
+dotenv.config();
+
+// Connect to MongoDB using the correct MONGO_URI
+mongoose.connect(process.env.MONGO_URI || 'mongodb://localhost:27017/elevatehubproject')
     .then(async () => {
         console.log('MongoDB Connected');
 
@@ -21,3 +24,4 @@ mongoose.connect('mongodb://127.0.0.1:27017/ionic-orbit-v2')
         console.log(err);
         process.exit(1);
     });
+

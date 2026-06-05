@@ -4,6 +4,7 @@ import PerformanceTracker from '../components/PerformanceTracker';
 import AICoachSidebar from '../components/AICoachSidebar';
 import DetailedProgressTracker from '../components/DetailedProgressTracker';
 import DashboardLayout from '../components/DashboardLayout'; // Added Standard Layout
+import PracticeInterviewHistory from '../components/dashboard/PracticeInterviewHistory';
 
 import DailyTestModal from '../components/DailyTestModal';
 import RecoveryChallengeCard from '../components/RecoveryChallengeCard';
@@ -30,6 +31,7 @@ const PerformancePage = ({ studentIdProp, isMentorView = false }) => {
     const [activeRecoveryDay, setActiveRecoveryDay] = useState(null);
     const [recoveryQuestions, setRecoveryQuestions] = useState([]);
     const [isRecoveryModalOpen, setIsRecoveryModalOpen] = useState(false);
+    const [interviewHistory, setInterviewHistory] = useState([]);
 
 
     useEffect(() => {
@@ -62,14 +64,18 @@ const PerformancePage = ({ studentIdProp, isMentorView = false }) => {
                 const analyticsTargetId = sData.user?._id || sData.user || sData._id;
 
                 // Parallel Fetch for Speed
-                const [analyticsRes, activityRes] = await Promise.all([
+                const [analyticsRes, activityRes, historyRes] = await Promise.all([
                     api.fetchAnalyticsDashboard(analyticsTargetId),
-                    api.fetchActivityGrid(analyticsTargetId)
+                    api.fetchActivityGrid(analyticsTargetId),
+                    api.fetchInterviewHistory().catch(() => ({ data: { success: false } }))
                 ]);
 
                 console.log("Analytics Data:", analyticsRes.data);
                 setAnalytics(analyticsRes.data);
                 setActivityData(activityRes.data);
+                if (historyRes.data && historyRes.data.success) {
+                    setInterviewHistory(historyRes.data.interviews);
+                }
 
             } catch (error) {
                 console.error("Failed to load performance data", error);
@@ -210,6 +216,9 @@ const PerformancePage = ({ studentIdProp, isMentorView = false }) => {
                                 </ResponsiveContainer>
                             </div>
                         </div>
+
+                        {/* 5. AI Practice Interview History */}
+                        <PracticeInterviewHistory interviews={interviewHistory} />
                     </div>
 
                     {/* COL 2: Sidebar Insights (Width 4) */}

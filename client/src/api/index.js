@@ -72,4 +72,8 @@ export const fetchRecoveryChallenge = () => API.get('/students/recovery-challeng
 export const startRecoveryDay = (day) => API.post('/students/recovery-challenge/start-day', { day });
 export const submitRecoveryDay = (data) => API.post('/students/recovery-challenge/submit-day', data);
 
+// AI Practice Interviewer
+export const savePracticeInterview = (data) => API.post('/interview/save', data);
+export const fetchInterviewHistory = () => API.get('/interview/history');
+
 export default API;

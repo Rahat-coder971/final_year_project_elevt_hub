@@ -1,9 +1,11 @@
 import React, { useState, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import DashboardLayout from '../components/DashboardLayout';
 import { FaYoutube, FaFilePdf, FaFileAlt, FaCloudUploadAlt, FaMagic, FaPaperPlane, FaUser, FaRobot, FaCheckCircle, FaExclamationTriangle } from 'react-icons/fa';
 import * as api from '../api';
 
 const AiTools = () => {
+    const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState('youtube');
     const [videoUrl, setVideoUrl] = useState('');
     const [summary, setSummary] = useState('');
@@ -249,6 +251,12 @@ const AiTools = () => {
                     >
                         <FaFileAlt className="text-lg" /> Resume Score
                     </button>
+                    <button
+                        onClick={() => setActiveTab('interview')}
+                        className={`flex-1 min-w-[150px] py-4 text-sm font-medium flex justify-center items-center gap-2 transition-colors ${activeTab === 'interview' ? 'text-indigo-600 border-b-2 border-indigo-600 bg-indigo-50/50' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+                    >
+                        <FaRobot className="text-lg" /> AI Practice Interview
+                    </button>
                 </div>
 
                 {/* Content Area */}
@@ -478,6 +486,27 @@ const AiTools = () => {
                                     </div>
                                 </div>
                             )}
+                        </div>
+                    )}
+
+                    {/* INTERVIEW TOOL */}
+                    {activeTab === 'interview' && (
+                        <div className="w-full max-w-2xl mx-auto text-center animate-fade-in-up">
+                            <div className="bg-white p-6 md:p-8 rounded-2xl shadow-sm border border-gray-100">
+                                <div className="bg-indigo-100 w-16 h-16 rounded-full flex items-center justify-center mx-auto mb-6">
+                                    <FaRobot className="text-3xl text-indigo-600" />
+                                </div>
+                                <h2 className="text-xl font-bold text-gray-900 mb-2">AI Technical Practice Interview</h2>
+                                <p className="text-gray-500 mb-8">
+                                    Assess your conceptual mastery in real time. Engage in a voice-enabled technical practice session covering all the chapters you've completed so far.
+                                </p>
+                                <button
+                                    onClick={() => navigate('/practice-interview')}
+                                    className="bg-indigo-600 text-white px-8 py-3.5 rounded-lg font-bold hover:bg-indigo-700 transition-all shadow-lg shadow-indigo-500/20 inline-flex items-center gap-2 text-sm"
+                                >
+                                    Launch AI Interviewer →
+                                </button>
+                            </div>
                         </div>
                     )}
 

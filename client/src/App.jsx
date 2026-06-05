@@ -18,6 +18,9 @@ import VideoRoom from './components/VideoRoom';
 import ProtectedRoute from './components/ProtectedRoute';
 import './App.css';
 
+import InterviewPage from './pages/InterviewPage';
+import ResultsPage from './pages/ResultsPage';
+
 function App() {
   return (
     <>
@@ -34,6 +37,8 @@ function App() {
           <Route path="/mentors" element={<Mentors />} />
           <Route path="/ai-tools" element={<AiTools />} />
           <Route path="/meeting-notes" element={<MeetingNotes />} />
+          <Route path="/practice-interview" element={<InterviewPage />} />
+          <Route path="/practice-interview/results" element={<ResultsPage />} />
         </Route>
 
         {/* Mentor Routes */}

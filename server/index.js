@@ -40,6 +40,7 @@ const mentorRoutes = require('./routes/mentorRoutes');
 app.use('/api/mentors', mentorRoutes);
 const studentRoutes = require('./routes/studentRoutes');
 app.use('/api/students', studentRoutes);
+app.use('/api/interview', require('./routes/interviewRoutes'));
 
 // Test Route
 app.get('/', (req, res) => {
@@ -57,8 +58,11 @@ const io = new Server(server, {
     }
 });
 
+const { registerInterviewSocket } = require('./socket/interviewSocket');
+
 io.on('connection', (socket) => {
     console.log('User Connected:', socket.id);
+    registerInterviewSocket(io, socket);
 
     socket.on('join_room', (userId) => {
         socket.join(userId);

@@ -33,8 +33,15 @@ const getStudentProfile = async (req, res) => {
                     }
                 }
 
+                // Blend with AI practice interview score if present
+                const subjectName = m.title.split(':')[0].trim();
+                const aiSkillLevel = student.skillLevels ? student.skillLevels.get(subjectName) : undefined;
+                if (aiSkillLevel !== undefined) {
+                    score = score > 0 ? Math.round((score + aiSkillLevel) / 2) : aiSkillLevel;
+                }
+
                 return {
-                    subject: m.title.split(':')[0], // Use main title part
+                    subject: subjectName,
                     A: score,
                     fullMark: 100,
                     status: m.status
@@ -179,8 +186,15 @@ const getStudentById = async (req, res) => {
                     }
                 }
 
+                // Blend with AI practice interview score if present
+                const subjectName = m.title.split(':')[0].trim();
+                const aiSkillLevel = student.skillLevels ? student.skillLevels.get(subjectName) : undefined;
+                if (aiSkillLevel !== undefined) {
+                    score = score > 0 ? Math.round((score + aiSkillLevel) / 2) : aiSkillLevel;
+                }
+
                 return {
-                    subject: m.title.split(':')[0], // Use main title part
+                    subject: subjectName,
                     A: score,
                     fullMark: 100,
                     status: m.status

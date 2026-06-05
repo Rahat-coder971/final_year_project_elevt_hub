@@ -1,0 +1,67 @@
+.voice-btn {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  padding: 20px;
+  width: 100px;
+  height: 100px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #6366f1, #8b5cf6);
+  border: none;
+  cursor: pointer;
+  color: #fff;
+  font-size: 0.75rem;
+  font-weight: 600;
+  font-family: inherit;
+  box-shadow: 0 4px 24px rgba(99,102,241,0.5);
+  transition: transform 0.2s, box-shadow 0.2s;
+  overflow: visible;
+}
+
+.voice-btn:hover:not(.disabled) {
+  transform: scale(1.06);
+  box-shadow: 0 6px 32px rgba(99,102,241,0.7);
+}
+
+.voice-btn.listening {
+  background: linear-gradient(135deg, #f43f5e, #e11d48);
+  box-shadow: 0 4px 24px rgba(244,63,94,0.5);
+}
+
+.voice-btn.disabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+}
+
+/* Pulse rings */
+.ring {
+  position: absolute;
+  inset: -4px;
+  border-radius: 50%;
+  border: 2px solid rgba(244, 63, 94, 0.6);
+  animation: pulse-ring 1.5s cubic-bezier(0.4,0,0.2,1) infinite;
+}
+.ring-2 { animation-delay: 0.5s; }
+
+/* Waveform bars */
+.waveform {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  height: 28px;
+}
+
+.bar {
+  display: block;
+  width: 4px;
+  height: 100%;
+  background: #fff;
+  border-radius: 2px;
+  transform-origin: center;
+  animation: wave 0.9s ease-in-out infinite;
+}
+
+.voice-icon { display: flex; align-items: center; justify-content: center; }
+.voice-label { font-size: 0.65rem; font-weight: 600; letter-spacing: 0.04em; }
